@@ -13,7 +13,7 @@ on:
 
 env:
   DOTNET_VERSION: 10.0.x
-  PROJECT_PATH: ./src/ProjectThatDoesNotExist/Project.csproj
+  PROJECT_PATH: ./Lab7.csproj
 
 jobs:
   build:
