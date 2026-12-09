@@ -1,4 +1,3 @@
-
 name: Build .NET project
 
 on:
@@ -32,6 +31,10 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
+      - name: Check repository structure
+        shell: bash
+        run: bash scripts/check-repository.sh "$PROJECT_PATH"
+
       - name: Restore dependencies
         run: dotnet restore "$PROJECT_PATH"
 
@@ -39,5 +42,17 @@ jobs:
         run: dotnet build "$PROJECT_PATH" --configuration Release --no-restore
 
       - name: Run project
+        shell: bash
         run: |
           timeout 10s dotnet run --project "$PROJECT_PATH" --configuration Release --no-build || test $? -eq 124
+
+      - name: Publish project
+        run: dotnet publish "$PROJECT_PATH" --configuration Release --no-restore --output ./artifacts/app
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ github.sha }}
+          path: ./artifacts/app
+          if-no-files-found: error
+          retention-days: 7
